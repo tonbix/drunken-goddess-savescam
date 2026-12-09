@@ -12,15 +12,31 @@ Written in Rust with [Ratatui](https://ratatui.rs/) and bundled SQLite. It ships
 - Allows taking backups while the game is running, but blocks restoring until the game is closed
 - Auto-detects the save folder on Windows and Linux (with manual override if needed)
 
-## Usage
+## Installation
 
-Grab a binary from [Releases](../../releases) and run it:
+Put the binary in its own folder, since it creates `saves/` and `savescam.db` right next to itself.
+
+### Windows
+
+1. Download `drunken-goddess-savescam-windows-x86_64.exe` from [Releases](../../releases).
+2. Move it into a dedicated folder (for example, `C:\Tools\dg-savescam\`).
+3. Double-click the `.exe` or run it from Windows Terminal / PowerShell.
+4. If Windows SmartScreen warns about an unrecognized app, click **More info** -> **Run anyway**.
+
+### Linux
+
+1. Download `drunken-goddess-savescam-linux-x86_64` from [Releases](../../releases).
+2. Move it into a dedicated folder (for example, `~/dg-savescam/`).
+3. Make it executable and run it in a terminal:
 
 ```bash
-./drunken-goddess-savescam
+chmod +x drunken-goddess-savescam-linux-x86_64
+./drunken-goddess-savescam-linux-x86_64
 ```
 
-### Controls
+Steam / Proton prefixes (including Flatpak Steam and secondary library drives) are detected automatically.
+
+## Controls
 
 - `Up` / `Down` or `j` / `k` - navigate backups
 - `b` - create a backup
