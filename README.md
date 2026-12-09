@@ -1,59 +1,48 @@
-# Drunken Goddess Reflux — External Save Manager
+# drunken-goddess-savescam
 
-Standalone cross-platform (Linux & Windows) save manager for **Drunken Goddess Reflux** (Steam AppID `4150720`).
+Simple external save manager (savescum tool) for **Drunken Goddess Reflux**.
 
-## Features
+Written in Rust with [Ratatui](https://ratatui.rs/) and bundled SQLite. It ships as a single standalone binary with no runtime dependencies and works on both Windows and Linux (Steam / Proton).
 
-- **Zero runtime dependencies**: single self-contained executable with bundled SQLite (`rusqlite`) and a built-in UE 5.8 GVAS parser.
-- **Memory & error safety**: compiled with `#![forbid(unsafe_code)]` and `#![deny(clippy::unwrap_used, clippy::expect_used)]`.
-- **Game process guard**: detects running `PUKEY_GODDESS_SHOT_TRICK.exe` / `PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe` processes on startup (allowing you to continue in backup-only mode with a warning) and strictly blocks save restores until the game is closed.
-- **Cross-platform path detection**:
-  - **Windows**: `%USERPROFILE%\AppData\LocalLow\AllianceArts\PUKEY_GODDESS_SHOT_TRICK`
-  - **Linux (Steam / Proton)**: scans standard Steam installations and `libraryfolders.vdf` for `compatdata/4150720`
-  - Manual path override persisted in SQLite if needed.
-- **Safe backups & restores**:
-  - Stores copies in `./saves/` and parsed metadata in `./savescam.db` next to the binary.
-  - SHA-256 deduplication and `[ACTIVE]` slot detection.
-  - Integrity check before restoring + automatic safety backup of unsaved live progress before overwriting.
+## What it does
+
+- Backs up `GameData.sav` into `./saves/` next to the binary and stores basic run stats (round, level, coins, souls, difficulty, timestamp, notes) in `./savescam.db`
+- Lets you browse, inspect, annotate, restore, and delete saves from a fixed-screen TUI
+- Auto-backs up your current unsaved progress before overwriting it on restore
+- Allows taking backups while the game is running, but blocks restoring until the game is closed
+- Auto-detects the save folder on Windows and Linux (with manual override if needed)
 
 ## Usage
 
-Run the binary directly to open the full-screen TUI:
+Grab a binary from [Releases](../../releases) and run it:
 
 ```bash
 ./drunken-goddess-savescam
 ```
 
-### Keybindings
+### Controls
 
-- `↑` / `↓` or `j` / `k` — Navigate backups (live stats update on the right panel)
-- `b` — Backup current `GameData.sav`
-- `Enter` or `l` — Load / Restore selected backup
-- `e` — Edit note on selected backup
-- `d` or `Delete` — Delete selected backup
-- `r` — Refresh live save status and backup list
-- `p` — Change game save directory
-- `q` or `Esc` — Quit
+- `Up` / `Down` or `j` / `k` - navigate backups
+- `b` - create a backup
+- `Enter` or `l` - load / restore selected backup
+- `e` - edit note
+- `d` or `Delete` - delete backup
+- `r` - refresh
+- `p` - change save folder
+- `q` or `Esc` - quit
 
-Optional flags:
+### Flags
 
 ```text
---save-dir <PATH>   Override the game's live save directory
---data-dir <PATH>   Override where saves/ and savescam.db are stored
--h, --help          Show help
+--save-dir <PATH>   override the game save directory
+--data-dir <PATH>   override where saves/ and savescam.db are stored
+-h, --help          show help
 ```
 
-> **Steam Cloud note:** If Steam Cloud is enabled and prompts about a sync conflict after restoring an older save, choose **Local Files**.
+> If Steam Cloud asks about a sync conflict after restoring an older save, pick **Local Files**.
 
-## Building from Source
+## Building from source
 
-Linux:
 ```bash
 cargo build --release
-```
-
-Windows (cross-compiling from Linux with MinGW-w64):
-```bash
-rustup target add x86_64-pc-windows-gnu
-cargo build --release --target x86_64-pc-windows-gnu
 ```
