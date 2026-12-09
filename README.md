@@ -16,7 +16,7 @@ Built in Rust with [Ratatui](https://ratatui.rs/) and SQLite. Single binary, not
 
 Drop the binary into its own folder since it creates `saves/` and `savescam.db` next to itself.
 
-### Windows
+### Windows (untested. Pls report bugs ^^)
 
 1. Grab `drunken-goddess-savescam-windows-x86_64.exe` from [Releases](../../releases).
 2. Put it somewhere like `C:\Tools\dg-savescam\`.
