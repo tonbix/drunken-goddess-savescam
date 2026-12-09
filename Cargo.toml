@@ -1,0 +1,17 @@
+[package]
+name = "drunken-goddess-savescam"
+version = "0.1.0"
+edition = "2024"
+description = "External save manager for Drunken Goddess Reflux (Steam AppID 4150720)"
+
+[dependencies]
+crossterm = "0.28"
+ratatui = { version = "0.29", default-features = false, features = ["crossterm"] }
+rusqlite = { version = "0.32", features = ["bundled"] }
+sha2 = "0.10"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+opt-level = "s"
