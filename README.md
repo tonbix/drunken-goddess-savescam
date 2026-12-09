@@ -1,6 +1,6 @@
 # drunken-goddess-savescam
 
-Save manager for **Drunken Goddess Reflux** so you can savescum without manually copying files around.
+Save manager for **Drunken Goddess Reflux** so you can savescam without manually copying files around.
 
 Built in Rust with [Ratatui](https://ratatui.rs/) and SQLite. Single binary, nothing to install, works on Windows and Linux (Steam / Proton).
 
