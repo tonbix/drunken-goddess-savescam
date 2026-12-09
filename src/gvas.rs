@@ -147,10 +147,9 @@ impl<'a> Cursor<'a> {
                 .ok_or(GvasError::InvalidLength { context, length: raw_len })?;
             let bytes = self.read_bytes(byte_len, context)?;
             let mut code_units = Vec::with_capacity(units);
-            for chunk in bytes.chunks_exact(2) {
-                if let (Some(&lo), Some(&hi)) = (chunk.first(), chunk.get(1)) {
-                    code_units.push(u16::from_le_bytes([lo, hi]));
-                }
+            let (chunks, _) = bytes.as_chunks::<2>();
+            for &pair in chunks {
+                code_units.push(u16::from_le_bytes(pair));
             }
             if code_units.last() == Some(&0) {
                 code_units.pop();
