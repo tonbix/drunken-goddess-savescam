@@ -26,7 +26,6 @@ pub struct Config {
 
 enum PendingAction {
     Startup,
-    Backup,
     Restore(i64),
     ExecuteRestore(i64),
 }
@@ -288,21 +287,6 @@ impl App {
                     self.open_save_dir_modal(true);
                 }
             }
-            PendingAction::Backup => {
-                if !self.live_exists {
-                    self.set_error(format!(
-                        "Live {SAVE_FILENAME} not found. Check your save directory with [p]."
-                    ));
-                    return;
-                }
-                self.modal = Some(Modal::Input {
-                    title: "Create Backup".to_owned(),
-                    prompt: "Optional note for this backup (press Enter to save, Esc to cancel):"
-                        .to_owned(),
-                    value: String::new(),
-                    kind: InputKind::BackupNote,
-                });
-            }
             PendingAction::Restore(id) => {
                 let Some(target) = self.saves.iter().find(|r| r.id == id).cloned() else {
                     self.set_error(format!("Backup #{id} not found."));
@@ -386,7 +370,20 @@ impl App {
             }
             KeyCode::Char('b') => {
                 self.refresh();
-                self.check_game_closed_then(PendingAction::Backup);
+                if !self.live_exists {
+                    self.set_error(format!(
+                        "Live {SAVE_FILENAME} not found. Check your save directory with [p]."
+                    ));
+                } else {
+                    self.modal = Some(Modal::Input {
+                        title: "Create Backup".to_owned(),
+                        prompt:
+                            "Optional note for this backup (press Enter to save, Esc to cancel):"
+                                .to_owned(),
+                        value: String::new(),
+                        kind: InputKind::BackupNote,
+                    });
+                }
             }
             KeyCode::Enter | KeyCode::Char('l') => {
                 self.refresh();
@@ -450,6 +447,16 @@ impl App {
             Modal::GameRunning { processes, pending } => match key.code {
                 KeyCode::Enter => {
                     self.check_game_closed_then(pending);
+                }
+                KeyCode::Char('c') | KeyCode::Char('C')
+                    if matches!(pending, PendingAction::Startup) =>
+                {
+                    self.set_info(
+                        "Warning: game is running — backups allowed, restore disabled until closed.",
+                    );
+                    if self.save_dir.is_none() {
+                        self.open_save_dir_modal(true);
+                    }
                 }
                 KeyCode::Esc | KeyCode::Char('q') => match pending {
                     PendingAction::Startup => self.should_quit = true,
@@ -1040,13 +1047,10 @@ fn draw_footer(frame: &mut Frame<'_>, area: Rect, app: &App) {
 fn draw_modal(frame: &mut Frame<'_>, area: Rect, modal: &Modal) {
     match modal {
         Modal::GameRunning { processes, pending } => {
-            let popup = centered_rect(72, 13, area);
+            let popup = centered_rect(76, 14, area);
             frame.render_widget(Clear, popup);
 
-            let cancel_label = match pending {
-                PendingAction::Startup => "[Esc/q] Quit",
-                _ => "[Esc/q] Cancel",
-            };
+            let is_startup = matches!(pending, PendingAction::Startup);
 
             let mut lines = vec![
                 Line::from(Span::styled(
@@ -1060,15 +1064,29 @@ fn draw_modal(frame: &mut Frame<'_>, area: Rect, modal: &Modal) {
                 lines.push(Line::from(format!("  - {proc_info}")));
             }
             lines.push(Line::from(""));
-            lines.push(Line::from(
-                "Please close the game to avoid save corruption or overwrites.",
-            ));
-            lines.push(Line::from(Span::styled(
-                format!("[Enter] I closed the game (re-check)   {cancel_label}"),
-                Style::default()
-                    .fg(Color::Yellow)
-                    .add_modifier(Modifier::BOLD),
-            )));
+            if is_startup {
+                lines.push(Line::from(
+                    "You can continue to browse and create backups, but restoring saves is blocked until the game is closed.",
+                ));
+                lines.push(Line::from(""));
+                lines.push(Line::from(Span::styled(
+                    "[Enter] Re-check   [c] Continue (backups only)   [Esc/q] Quit",
+                    Style::default()
+                        .fg(Color::Yellow)
+                        .add_modifier(Modifier::BOLD),
+                )));
+            } else {
+                lines.push(Line::from(
+                    "Restoring saves while the game is running can corrupt or overwrite progress. Please close the game first.",
+                ));
+                lines.push(Line::from(""));
+                lines.push(Line::from(Span::styled(
+                    "[Enter] I closed the game (re-check)   [Esc/q] Cancel",
+                    Style::default()
+                        .fg(Color::Yellow)
+                        .add_modifier(Modifier::BOLD),
+                )));
+            }
 
             let p = Paragraph::new(lines)
                 .block(

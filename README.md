@@ -6,7 +6,7 @@ Standalone cross-platform (Linux & Windows) save manager for **Drunken Goddess R
 
 - **Zero runtime dependencies**: single self-contained executable with bundled SQLite (`rusqlite`) and a built-in UE 5.8 GVAS parser.
 - **Memory & error safety**: compiled with `#![forbid(unsafe_code)]` and `#![deny(clippy::unwrap_used, clippy::expect_used)]`.
-- **Game process guard**: checks that `PUKEY_GODDESS_SHOT_TRICK.exe` / `PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe` are not running on startup and before every backup/restore, waiting for confirmation and re-checking in a loop.
+- **Game process guard**: detects running `PUKEY_GODDESS_SHOT_TRICK.exe` / `PUKEY_GODDESS_SHOT_TRICK-Win64-Shipping.exe` processes on startup (allowing you to continue in backup-only mode with a warning) and strictly blocks save restores until the game is closed.
 - **Cross-platform path detection**:
   - **Windows**: `%USERPROFILE%\AppData\LocalLow\AllianceArts\PUKEY_GODDESS_SHOT_TRICK`
   - **Linux (Steam / Proton)**: scans standard Steam installations and `libraryfolders.vdf` for `compatdata/4150720`
